@@ -1,0 +1,29 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Service {
+  id           Int          @id @default(autoincrement())
+  name         String       @unique
+  repoUrl      String?
+  createdAt    DateTime     @default(now())
+  outgoingDeps Dependency[] @relation("callerRelation")
+  incomingDeps Dependency[] @relation("calleeRelation")
+}
+
+model Dependency {
+  id          Int     @id @default(autoincrement())
+  callerId    Int
+  calleeId    Int
+  detectedVia String  // 'manual' or 'auto'
+  caller      Service @relation("callerRelation", fields: [callerId], references: [id], onDelete: Cascade)
+  callee      Service @relation("calleeRelation", fields: [calleeId], references: [id], onDelete: Cascade)
+
+  @@unique([callerId, calleeId])
+}
+
